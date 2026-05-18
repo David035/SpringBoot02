@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Usuarios - API REST</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background-color: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #764ba2;
+        }
+
+        button.danger {
+            background-color: #e74c3c;
+        }
+
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+
+        button.success {
+            background-color: #27ae60;
+        }
+
+        button.success:hover {
+            background-color: #229954;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .response {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #bdc3c7;
+        }
+
+        .response.success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .response.error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .users-table th {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .users-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-buttons button {
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 CRUD de Usuarios - API REST</h1>
+
+        <!-- Sección: Crear Usuario -->
+        <div class="section">
+            <h2>📝 Crear Usuario</h2>
+            <div class="row">
+                <div>
+                    <div class="form-group">
+                        <label>Nombre:</label>
+                        <input type="text" id="createNombre" placeholder="Juan García">
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="createEmail" placeholder="juan@example.com">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label>Teléfono:</label>
+                        <input type="text" id="createTelefono" placeholder="123456789">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección:</label>
+                        <input type="text" id="createDireccion" placeholder="Calle Principal 123">
+                    </div>
+                </div>
+            </div>
+            <button onclick="crearUsuario()" class="success">Crear Usuario</button>
+            <div id="createResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Sección: Obtener Todos -->
+        <div class="section">
+            <h2>📋 Listar Todos los Usuarios</h2>
+            <button onclick="obtenerTodos()" class="success">Obtener Todos</button>
+            <table class="users-table" id="usersTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Activo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                </tbody>
+            </table>
+            <div id="listResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Sección: Obtener por ID -->
+        <div class="section">
+            <h2>🔍 Obtener Usuario por ID</h2>
+            <div class="row">
+                <div>
+                    <div class="form-group">
+                        <label>ID del Usuario:</label>
+                        <input type="number" id="getIdInput" placeholder="1">
+                    </div>
+                </div>
+            </div>
+            <button onclick="obtenerPorId()" class="success">Obtener</button>
+            <div id="getResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Sección: Obtener por Email -->
+        <div class="section">
+            <h2>📧 Obtener Usuario por Email</h2>
+            <div class="row">
+                <div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="getEmailInput" placeholder="juan@example.com">
+                    </div>
+                </div>
+            </div>
+            <button onclick="obtenerPorEmail()" class="success">Obtener</button>
+            <div id="getEmailResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Sección: Actualizar Usuario -->
+        <div class="section">
+            <h2>✏️ Actualizar Usuario</h2>
+            <div class="row">
+                <div>
+                    <div class="form-group">
+                        <label>ID del Usuario:</label>
+                        <input type="number" id="updateId" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre:</label>
+                        <input type="text" id="updateNombre" placeholder="Nuevo nombre">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="updateEmail" placeholder="nuevo@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono:</label>
+                        <input type="text" id="updateTelefono" placeholder="987654321">
+                    </div>
+                </div>
+            </div>
+            <button onclick="actualizarUsuario()" class="success">Actualizar</button>
+            <div id="updateResponse" class="response" style="display:none;"></div>
+        </div>
+
+        <!-- Sección: Eliminar Usuario -->
+        <div class="section">
+            <h2>🗑️ Eliminar Usuario</h2>
+            <div class="row">
+                <div>
+                    <div class="form-group">
+                        <label>ID del Usuario:</label>
+                        <input type="number" id="deleteId" placeholder="1">
+                    </div>
+                </div>
+            </div>
+            <button onclick="eliminarUsuario()" class="danger">Eliminar</button>
+            <div id="deleteResponse" class="response" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = (() => {
+            const port = window.location.port;
+            if (window.location.protocol === 'file:' || port === '63342' || port === '63343') {
+                return 'http://localhost:8081/api/usuarios';
+            }
+            return '/api/usuarios';
+        })();
+
+        function leerRespuesta(response) {
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                return response.json();
+            }
+
+            return response.text().then(texto => {
+                if (!response.ok) {
+                    throw new Error(texto || `HTTP ${response.status}`);
+                }
+
+                try {
+                    return JSON.parse(texto);
+                } catch (error) {
+                    throw new Error(texto || 'La respuesta no es JSON');
+                }
+            });
+        }
+
+        function crearUsuario() {
+            const usuario = {
+                nombre: document.getElementById('createNombre').value,
+                email: document.getElementById('createEmail').value,
+                telefono: document.getElementById('createTelefono').value,
+                direccion: document.getElementById('createDireccion').value,
+                activo: true
+            };
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(usuario)
+            })
+            .then(leerRespuesta)
+            .then(data => {
+                mostrarRespuesta('createResponse', JSON.stringify(data, null, 2), true);
+                limpiarFormulario(['createNombre', 'createEmail', 'createTelefono', 'createDireccion']);
+            })
+            .catch(error => mostrarRespuesta('createResponse', 'Error: ' + error.message, false));
+        }
+
+        function obtenerTodos() {
+            fetch(API_URL)
+            .then(leerRespuesta)
+            .then(data => {
+                if (Array.isArray(data) && data.length > 0) {
+                    mostrarTabla(data);
+                    mostrarRespuesta('listResponse', JSON.stringify(data, null, 2), true);
+                } else {
+                    mostrarRespuesta('listResponse', 'No hay usuarios registrados', false);
+                }
+            })
+            .catch(error => mostrarRespuesta('listResponse', 'Error: ' + error.message, false));
+        }
+
+        function obtenerPorId() {
+            const id = document.getElementById('getIdInput').value;
+            if (!id) {
+                alert('Por favor ingresa un ID');
+                return;
+            }
+
+            fetch(`${API_URL}/${id}`)
+            .then(leerRespuesta)
+            .then(data => mostrarRespuesta('getResponse', JSON.stringify(data, null, 2), true))
+            .catch(error => mostrarRespuesta('getResponse', 'Error: ' + error.message, false));
+        }
+
+        function obtenerPorEmail() {
+            const email = document.getElementById('getEmailInput').value;
+            if (!email) {
+                alert('Por favor ingresa un email');
+                return;
+            }
+
+            fetch(`${API_URL}/email/${email}`)
+            .then(leerRespuesta)
+            .then(data => mostrarRespuesta('getEmailResponse', JSON.stringify(data, null, 2), true))
+            .catch(error => mostrarRespuesta('getEmailResponse', 'Error: ' + error.message, false));
+        }
+
+        function actualizarUsuario() {
+            const id = document.getElementById('updateId').value;
+            if (!id) {
+                alert('Por favor ingresa un ID');
+                return;
+            }
+
+            const usuario = {
+                nombre: document.getElementById('updateNombre').value || undefined,
+                email: document.getElementById('updateEmail').value || undefined,
+                telefono: document.getElementById('updateTelefono').value || undefined
+            };
+
+            fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(usuario)
+            })
+            .then(leerRespuesta)
+            .then(data => mostrarRespuesta('updateResponse', JSON.stringify(data, null, 2), true))
+            .catch(error => mostrarRespuesta('updateResponse', 'Error: ' + error.message, false));
+        }
+
+        function eliminarUsuario() {
+            const id = document.getElementById('deleteId').value;
+            if (!id) {
+                alert('Por favor ingresa un ID');
+                return;
+            }
+
+            if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) {
+                return;
+            }
+
+            fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+            .then(response => response.text())
+            .then(data => mostrarRespuesta('deleteResponse', data, true))
+            .catch(error => mostrarRespuesta('deleteResponse', 'Error: ' + error.message, false));
+        }
+
+        function mostrarRespuesta(elementId, contenido, esExito) {
+            const elemento = document.getElementById(elementId);
+            elemento.textContent = contenido;
+            elemento.style.display = 'block';
+            elemento.className = 'response ' + (esExito ? 'success' : 'error');
+        }
+
+        function mostrarTabla(usuarios) {
+            const tabla = document.getElementById('usersTable');
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            usuarios.forEach(usuario => {
+                const row = tabla.insertRow();
+                row.innerHTML = `
+                    <td>${usuario.id}</td>
+                    <td>${usuario.nombre}</td>
+                    <td>${usuario.email}</td>
+                    <td>${usuario.telefono}</td>
+                    <td>${usuario.direccion}</td>
+                    <td>${usuario.activo ? 'Sí' : 'No'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button onclick="cargarEnFormularioEditar(${usuario.id}, '${usuario.nombre}', '${usuario.email}', '${usuario.telefono}')">Editar</button>
+                        </div>
+                    </td>
+                `;
+            });
+
+            tabla.style.display = 'table';
+        }
+
+        function cargarEnFormularioEditar(id, nombre, email, telefono) {
+            document.getElementById('updateId').value = id;
+            document.getElementById('updateNombre').value = nombre;
+            document.getElementById('updateEmail').value = email;
+            document.getElementById('updateTelefono').value = telefono;
+            window.scrollTo(0, document.querySelector('.section:nth-child(5)').offsetTop);
+        }
+
+        function limpiarFormulario(ids) {
+            ids.forEach(id => document.getElementById(id).value = '');
+        }
+    </script>
+</body>
+</html>
+
